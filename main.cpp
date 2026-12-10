@@ -15,12 +15,12 @@ void isiDataAwal(ListCabang &LC, ListMenu &LM) {
     };
     for (int i = 0; i < 3; i++) insertLastCabang(LC, alokasiCabang(c[i]));
     for (int i = 0; i < 4; i++) insertLastMenu(LM, alokasiMenu(m[i]));
-    insertRelasi(LC, LM, "C01", "M01");
-    insertRelasi(LC, LM, "C01", "M03");
-    insertRelasi(LC, LM, "C02", "M01");
-    insertRelasi(LC, LM, "C02", "M02");
-    insertRelasi(LC, LM, "C03", "M03");
-    insertRelasi(LC, LM, "C03", "M04");
+    insertRelasi(LC, LM, "C01", "M01", 30000, 15);
+    insertRelasi(LC, LM, "C01", "M03", 9000, 40);
+    insertRelasi(LC, LM, "C02", "M01", 28000, 0);
+    insertRelasi(LC, LM, "C02", "M02", 38000, 12);
+    insertRelasi(LC, LM, "C03", "M03", 8000, 50);
+    insertRelasi(LC, LM, "C03", "M04", 20000, 20);
 }
 
 void tampilMenuUtama() {
@@ -36,6 +36,10 @@ void tampilMenuUtama() {
     cout << " 9. Hapus cabang" << endl;
     cout << "10. Hapus menu" << endl;
     cout << "11. Hapus menu dari cabang" << endl;
+    cout << "12. Cek apakah menu tersedia di cabang" << endl;
+    cout << "13. Lihat semua cabang beserta menunya" << endl;
+    cout << "14. Lihat semua menu beserta cabang yang menjualnya" << endl;
+    cout << "15. Lihat cabang yang menjual menu tertentu" << endl;
     cout << " 0. Keluar" << endl;
     cout << "Pilihan: ";
 }
@@ -83,7 +87,10 @@ int main() {
             string idC, idM;
             cout << "ID cabang   : "; getline(cin, idC);
             cout << "ID menu     : "; getline(cin, idM);
-            insertRelasi(LC, LM, idC, idM);
+            int hargaLokal, stok;
+            cout << "Harga lokal : "; cin >> hargaLokal;
+            cout << "Stok        : "; cin >> stok; cin.ignore(1000, '\n');
+            insertRelasi(LC, LM, idC, idM, hargaLokal, stok);
         } else if (pilih == 4) {
             cout << "ID cabang   : "; getline(cin, id);
             adrCabang P = findCabang(LC, id);
@@ -115,6 +122,18 @@ int main() {
             cout << "ID cabang   : "; getline(cin, idC);
             cout << "ID menu     : "; getline(cin, idM);
             deleteRelasi(LC, LM, idC, idM);
+        } else if (pilih == 12) {
+            string idC, idM;
+            cout << "ID cabang   : "; getline(cin, idC);
+            cout << "ID menu     : "; getline(cin, idM);
+            cekMenuDiCabang(LC, LM, idC, idM);
+        } else if (pilih == 13) {
+            showCabangBesertaMenu(LC);
+        } else if (pilih == 14) {
+            showMenuBesertaCabang(LC, LM);
+        } else if (pilih == 15) {
+            cout << "ID menu     : "; getline(cin, id);
+            showCabangDariMenu(LC, LM, id);
         } else if (pilih != 0) {
             cout << "Pilihan tidak valid." << endl;
         }

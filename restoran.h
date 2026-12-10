@@ -27,9 +27,13 @@ struct ElmMenu {
     adrMenu next;
 };
 
-/* Relasi: Singly Linked List, berada di dalam parent, hanya menunjuk child */
+/* Relasi: Singly Linked List, berada di dalam parent, menunjuk child
+   dan menyimpan info khusus pasangan cabang-menu */
 struct ElmRelasi {
     adrMenu child;
+    int hargaLokal;     // harga jual menu di cabang ini
+    int stok;           // stok menu di cabang ini
+    string status;      // "Tersedia" jika stok > 0, "Habis" jika stok = 0
     adrRelasi next;
 };
 
@@ -53,7 +57,7 @@ void createListCabang(ListCabang &LC);
 void createListMenu(ListMenu &LM);
 adrCabang alokasiCabang(Cabang x);
 adrMenu alokasiMenu(Menu x);
-adrRelasi alokasiRelasi(adrMenu m);
+adrRelasi alokasiRelasi(adrMenu m, int hargaLokal, int stok);
 
 /* ===== (a) (b) Insert parent & child ===== */
 void insertLastCabang(ListCabang &LC, adrCabang P);
@@ -65,7 +69,8 @@ adrMenu findMenu(ListMenu LM, string idMenu);
 
 /* ===== (c) Insert relasi ===== */
 adrRelasi findRelasi(adrCabang P, adrMenu M);   // dipakai cek duplikat (dan fitur i)
-bool insertRelasi(ListCabang &LC, ListMenu LM, string idCabang, string idMenu);
+bool insertRelasi(ListCabang &LC, ListMenu LM, string idCabang, string idMenu,
+                  int hargaLokal, int stok);
 
 /* ===== (d) (e) (f) Delete parent, child & relasi ===== */
 bool hapusRelasi(adrCabang P, adrMenu M);       // lepas & hapus relasi menu M dari cabang P
@@ -77,5 +82,13 @@ bool deleteRelasi(ListCabang &LC, ListMenu LM, string idCabang, string idMenu);
 void showAllCabang(ListCabang LC);
 void showAllMenu(ListMenu LM);
 void showMenuDariCabang(ListCabang LC, string idCabang);
+
+/* ===== (i) Find relasi ===== */
+void cekMenuDiCabang(ListCabang LC, ListMenu LM, string idCabang, string idMenu);
+
+/* ===== (m) (n) (o) Show gabungan ===== */
+void showCabangBesertaMenu(ListCabang LC);
+void showMenuBesertaCabang(ListCabang LC, ListMenu LM);
+void showCabangDariMenu(ListCabang LC, ListMenu LM, string idMenu);
 
 #endif

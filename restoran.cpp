@@ -26,9 +26,16 @@ adrMenu alokasiMenu(Menu x) {
     return P;
 }
 
-adrRelasi alokasiRelasi(adrMenu m) {
+adrRelasi alokasiRelasi(adrMenu m, int hargaLokal, int stok) {
     adrRelasi R = new ElmRelasi;
     R->child = m;
+    R->hargaLokal = hargaLokal;
+    R->stok = stok;
+    if (stok > 0) {
+        R->status = "Tersedia";
+    } else {
+        R->status = "Habis";
+    }
     R->next = NULL;
     return R;
 }
@@ -86,7 +93,8 @@ adrRelasi findRelasi(adrCabang P, adrMenu M) {
 }
 
 /* (c) insert relasi: menu ke cabang. return true jika berhasil */
-bool insertRelasi(ListCabang &LC, ListMenu LM, string idCabang, string idMenu) {
+bool insertRelasi(ListCabang &LC, ListMenu LM, string idCabang, string idMenu,
+                  int hargaLokal, int stok) {
     adrCabang P = findCabang(LC, idCabang);
     adrMenu M = findMenu(LM, idMenu);
     if (P == NULL) {
@@ -102,7 +110,7 @@ bool insertRelasi(ListCabang &LC, ListMenu LM, string idCabang, string idMenu) {
              << P->info.nama << ")." << endl;
         return false;
     }
-    adrRelasi R = alokasiRelasi(M);
+    adrRelasi R = alokasiRelasi(M, hargaLokal, stok);
     if (P->firstRelasi == NULL) {
         P->firstRelasi = R;
     } else {
@@ -270,7 +278,108 @@ void showMenuDariCabang(ListCabang LC, string idCabang) {
     while (R != NULL) {
         cout << "  " << no++ << ". [" << R->child->info.idMenu << "] "
              << R->child->info.nama << " | " << R->child->info.kategori
-             << " | Rp" << R->child->info.harga << endl;
+             << " | Harga lokal: Rp" << R->hargaLokal
+             << " | Stok: " << R->stok << " | " << R->status << endl;
         R = R->next;
+    }
+}
+
+/* (i) find relasi: cek apakah menu tertentu dijual di cabang tertentu */
+void cekMenuDiCabang(ListCabang LC, ListMenu LM, string idCabang, string idMenu) {
+    adrCabang P = findCabang(LC, idCabang);
+    adrMenu M = findMenu(LM, idMenu);
+    if (P == NULL) {
+        cout << "Cabang dengan ID " << idCabang << " tidak ditemukan." << endl;
+        return;
+    }
+    if (M == NULL) {
+        cout << "Menu dengan ID " << idMenu << " tidak ditemukan." << endl;
+        return;
+    }
+    adrRelasi R = findRelasi(P, M);
+    if (R == NULL) {
+        cout << M->info.nama << " TIDAK dijual di " << P->info.nama << "." << endl;
+    } else {
+        cout << M->info.nama << " dijual di " << P->info.nama
+             << " | Harga lokal: Rp" << R->hargaLokal
+             << " | Stok: " << R->stok << " | " << R->status << endl;
+    }
+}
+
+/* (m) show setiap cabang beserta menu yang dijual di cabang tersebut */
+void showCabangBesertaMenu(ListCabang LC) {
+    if (LC.first == NULL) {
+        cout << "List cabang kosong." << endl;
+        return;
+    }
+    adrCabang P = LC.first;
+    while (P != NULL) {
+        cout << "[" << P->info.idCabang << "] " << P->info.nama
+             << " (" << P->info.kota << ")" << endl;
+        adrRelasi R = P->firstRelasi;
+        if (R == NULL) {
+            cout << "    (belum ada menu)" << endl;
+        }
+        while (R != NULL) {
+            cout << "    - " << R->child->info.nama
+                 << " | Rp" << R->hargaLokal
+                 << " | Stok: " << R->stok << " | " << R->status << endl;
+            R = R->next;
+        }
+        P = P->next;
+    }
+}
+
+/* (n) show setiap menu beserta cabang yang menjualnya.
+   Relasi hanya ada di sisi cabang, jadi untuk setiap menu
+   seluruh list relasi di setiap cabang ditelusuri. */
+void showMenuBesertaCabang(ListCabang LC, ListMenu LM) {
+    if (LM.first == NULL) {
+        cout << "List menu kosong." << endl;
+        return;
+    }
+    adrMenu M = LM.first;
+    while (M != NULL) {
+        cout << "[" << M->info.idMenu << "] " << M->info.nama << endl;
+        int jumlah = 0;
+        adrCabang P = LC.first;
+        while (P != NULL) {
+            adrRelasi R = findRelasi(P, M);
+            if (R != NULL) {
+                cout << "    - " << P->info.nama
+                     << " | Rp" << R->hargaLokal
+                     << " | Stok: " << R->stok << " | " << R->status << endl;
+                jumlah++;
+            }
+            P = P->next;
+        }
+        if (jumlah == 0) {
+            cout << "    (belum dijual di cabang mana pun)" << endl;
+        }
+        M = M->next;
+    }
+}
+
+/* (o) show cabang yang menjual menu tertentu */
+void showCabangDariMenu(ListCabang LC, ListMenu LM, string idMenu) {
+    adrMenu M = findMenu(LM, idMenu);
+    if (M == NULL) {
+        cout << "Menu dengan ID " << idMenu << " tidak ditemukan." << endl;
+        return;
+    }
+    cout << "Cabang yang menjual " << M->info.nama << ":" << endl;
+    int no = 1;
+    adrCabang P = LC.first;
+    while (P != NULL) {
+        adrRelasi R = findRelasi(P, M);
+        if (R != NULL) {
+            cout << "  " << no++ << ". [" << P->info.idCabang << "] " << P->info.nama
+                 << " | Rp" << R->hargaLokal
+                 << " | Stok: " << R->stok << " | " << R->status << endl;
+        }
+        P = P->next;
+    }
+    if (no == 1) {
+        cout << "  (belum dijual di cabang mana pun)" << endl;
     }
 }
